@@ -68,17 +68,86 @@
 2026-12-02T13:01:23.703000+00:00 2026/12/02/[$LATEST]da64197efd1f46cd981c94c297b1f549 REPORT RequestId: fda1274a-6bd6-4e8b-8702-f70d2d207ff8       Duration: 5158.24 ms    Billed Duration: 5496 ms        Memory Size: 128 MB     Max Memory Used: 92 MB     Init Duration: 337.72 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：AIの利用コストはbedrock responseのトークンを確認する。AWS Lambdaの利用コストはBilled DurationとMemory Sizeを確認する。
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：発展2
 - やったこと：
+  - 基礎	初回デプロイを完了し、動作を確かめた
+  - 実装	設定かコードを 1 か所変更し、差分を読んで再デプロイした。
+  - 発展1	LLM の接続先を、Bedrock 以外のAPIに変えた
+  - 発展2	Lambdaを新旧2つの版で動かし、一部だけ新しい版に流して確かめてから切り替え、切り戻した。続けて、同じ作業をAIに行わせ、人は報告を読んで承認した。
+
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+  1. **動作**
+     - **時刻：** `2026-12-02T13:01:20.322000+00:00`(日本時間：2026年12月2日22時1分20.322秒)
+     - **使用モデル：** `us.amazon.nova-lite-v1:0`
+     - **トークン数：** 入力 `6` tokens / 出力 `79` tokens / 合計 `85` tokens
+     - **実行時間・メモリ：** 実測実行時間（`Duration`）`5158.24 ms`、初期化時間（`Init Duration`）`337.72 ms`、課金対象時間（`Billed Duration`）`5496 ms`、割り当てメモリ `128 MB`（最大使用メモリ `92 MB`）
+
+  2. **公開範囲**
+　　 ログインしなくてもログイン画面の表示までは可能である。しかし、ログインしないとチャット画面へのアクセス・質問の送信・API の呼び出しはできない。未認証のAPIリクエストは401 Unauthorizedとなり、LambdaやBedrockは起動しない。
+     - **URL：** URL を知っていればログイン画面自体には誰でもアクセスできる。ログインできるのは `terraform.tfvars` の `allowed_emails` に事前登録したメールアドレスの利用者のみ。
+     - **API：** ログインせずに未認証状態でリクエストを送ると`HTTP/1.1 401 Unauthorized` が返され利用できない。
+     - **サインアップ：** ログイン画面に新規アカウント作成がない。また、forget passwordボタンからも事前登録したメールアドレス以外ではパスワードリセット用のメールを受け取ることができない。
+
+  3. **構成**
+    - **画面の配信（CloudFront）：** `aws_cloudfront_distribution`、`aws_cloudfront_origin_access_control`
+    - **画面ファイルの保存（S3）：** `aws_s3_bucket`、`aws_s3_bucket_cors_configuration`、`aws_s3_bucket_policy`、`aws_s3_bucket_public_access_block`、`aws_s3_object`
+    - **利用者の認証（Cognito）：** `aws_cognito_user_pool`、`aws_cognito_user_pool_client`、`aws_cognito_user`
+    - **API の入口（API Gateway）：** `aws_api_gateway_rest_api`、`aws_api_gateway_resource`、`aws_api_gateway_method`、`aws_api_gateway_authorizer`、`aws_api_gateway_deployment`、`aws_api_gateway_stage`、`aws_api_gateway_gateway_response`、`aws_api_gateway_integration`、`aws_api_gateway_integration_response`、`aws_api_gateway_method_response`
+    - **アプリの処理（Lambda）：** `aws_lambda_function`、`aws_lambda_permission`、`aws_iam_role`、`aws_iam_role_policy`、`aws_iam_role_policy_attachment`
+    - **回答の生成（Bedrock）：** なし
+    - **ログ（CloudWatch Logs）：** `aws_cloudwatch_log_group`
+
+  4. **月額試算**
+     - **全体合計　無料枠控除前：約$13、無料枠控除後（13か月後）：約$9.1**
+     - **利用量の前提：**
+       - 月間質問数：利用者 100 人 × 1 日 10 回 × 月 20 日 ＝ **20,000 回 / 月**
+       - 1 回あたりのトークン数：ログ実測値の **入力 `2,300` tokens / 出力 `1,300` tokens** を基準とする。
+       - 1 回あたりのログデータ量：多めに見積もって10KBとする。
+     - **推論の月額（Amazon Bedrock / Amazon Nova Lite 単価）：**
+       - 単価：入力 `$0.06 / 100万トークン`、出力 `$0.24 / 100万トークン`
+       - 入力コスト：$20,000\text{ 回} \times 2,300\text{ tokens} \times (\$0.06 / 1,000,000) = \$2.76$
+       - 出力コスト：$20,000\text{ 回} \times 1,300\text{ tokens} \times (\$0.24 / 1,000,000) = \$6.24$
+       - **推論月額合計：$\$9.00$**
+     - **周辺 AWS サービスの月額概算（無料利用枠控除前）：**
+       - **AWS Lambda（x86 / 128 MB、1 回あたり約 18 秒、月あたり約4.5万 GB・秒）：**
+        - リクエストコスト:$20,000\text{ 回} \times (\$0.2 / 1,000,000) = \$0.004$
+        - 実行時間コスト  :$20,000\text{ 回} \times 18\text{ 秒} \times \$0.0000021 = \$0.76$
+        - 無料枠        ：月あたり100 万リクエスト・40 万 GB-秒
+        - **小計：$\$0.76$（無料枠適用後$\$0$）**
+       - **Amazon API Gateway（REST API）：**
+        - リクエストコスト：$20,000 \text{ 回} \times (\$3.50 / 1,000,000) ＝ \$0.070$
+        - 無料枠        ：100 万リクエスト（アカウント作成日から 12 か月以内）
+        - **小計：$\$0.070$（無料枠適用後$\$0$（アカウント作成日から 12 か月以内））**
+       - **Amazon CloudFront（4ファイル、1.1MB）：**
+        - データ転送コスト：$20,000 \text{ 回} \times 0.0011\text{ GB} \times \$0.114\text{ / GB}＝ \$2.51$
+        - リクエストコスト：$20,000 \text{ 回} \times 4 ファイル \times (\$0.0120 / 10,000)　＝ \$0.096$
+        - 無料枠         ：月あたり1 TB転送・1,000 万リクエスト
+        - **小計：$\$2.6$（無料枠適用後$\$0$）**
+       - **Amazon S3（4ファイル、1.1MB）：**
+        - 保存コスト　　　：$0.0011\text{ GB}　\times \$0.023\text{ / GB}　= \$0.000025$
+        - リクエストコスト：$20,000 \text{ 回} \times 4 ファイル \times (\$0.0004 / 1,000)　＝ \$0.032$
+        - 無料枠　　　　　： $200利用分（アカウント作成日から 12 か月以内）
+        - **小計：$\$0.032$（無料枠適用後$\$0$）（アカウント作成日から 12 か月以内）**
+       - **Amazon CloudWatch Logs（1回あたり10KBのログ、1年分を保存するとする。）：**
+        - ログ取込みコスト：$20,000 \text{ 回} \times 0.00001\text{ GB} \times\$0.50\text{ / GB}＝ \$0.1$
+        - ログ保存コスト　：$20,000 \text{ 回} \times 0.00001\text{ GB} \times 12 \times\$0.03\text{ / GB}= \$0.072$
+        - 無料枠　　　　　：月あたり 取込み・保存それぞれ5 GB
+        - **小計：$\$0.17$（無料枠適用後$\$0$）**
+       - **小計　無料枠控除前：約 $3.6、無料枠控除後（13か月後）：約 $0.10**
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
+  - **AI ツールを使った箇所：** ターミナルの出力、AWSサイトの料金など。回答に関連する箇所を検索するために使った。
+  - **自分で確かめた範囲：** AIの検索結果を基に回答に関連する箇所をすべて確認した。
+
 - 気づき・疑問：
+  - Bedrock 本体の Terraform リソースは作成されない（AWS 管理のマネージド API を直接呼び出す構成のため）。
+  - コストの大部分はBedrock（AI）の利用料
 
 ### 実装 の記録
 
