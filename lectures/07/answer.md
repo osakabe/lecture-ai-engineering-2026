@@ -154,43 +154,184 @@
 <!-- 実装まで進んだら書きます。 -->
 
 - 変更したところと理由：
+  - 変更：index.pyのrequest_payloadに以下を追加した。            
+    "system": [{"text": "あなたは質問に答えるプロです。回答は端的に要点を絞って2文以内に抑えてください。"}],
+  - 理由：出力トークン数を削減できるのか？をみるため。
 - plan の差分（最後の行と、変わるリソース）：
+  ```
+  Plan: 0 to add, 1 to change, 0 to destroy.
+　# aws_lambda_function.chat will be updated in-place
+  ~ source_code_hash = "wLaoooYIl62rRhr3LpcUN2ME5TSAPDCbkJJ6kz9TmP8=" -> "BP2XD8NvlMdrA3G/p4tBzO7hOItrcC28ONIMEukATdc="
+  ```
 - 変更の前後の結果（同じ質問での違い）：
+　以下の質問をしたところ、変更前は複数段落で詳しく説明していたが、変更後は 2 文の簡潔な回答になった。入力トークン数が少し増加し、出力トークン数が大幅に減少した。また、課金対象時間も短くなった。
+　質問：フジテレビのポンキッキーに出てくるガチャピンとムックについてわかりやすく教えて。
+  - 変更前：入力トークン数: 22、出力トークン数: 412、課金対象時間：2.823秒
+  - 変更後：入力トークン数: 51、出力トークン数: 49、 課金対象時間: 0.846秒
+
 - 戻し方と、戻した結果：
+  - 戻し方：git restore index.pyでファイルを戻し、terraform plan -out=day7.tfplanとterraform apply day7.tfplanでクラウド上のシステムを変更した。
+  - 戻した結果：同じ質問をしたところ、以前と同じく複数段落で詳しく説明をするようになった。
 
 ### 発展1 の記録
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
 - 接続先と、使ったモデル：
+  - 接続先：Google Gemini API
+  - 使ったモデル：gemini-3.5-flash-lite
 - API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
+  - 認証：HTTP ヘッダー x-goog-api-key に API キーを指定
+  - リクエストの形：
+    |項目|Gemini APIの形式|
+    |---------|---------------------------|
+    |会話の履歴|contents。役割は user・model|
+    |発言の本文|"parts": [{"text": ...}]|
+    |生成の設定|generationConfig|
+  - レスポンスの形：
+    |項目|Gemini APIの形式|
+    |---------|---------------------------|
+    |回答|candidates[0].content.parts[0].text|
+    |トークン数|usageMetadata|
+- API キーの渡し方：AWS Secrets Manager で渡す。
+- 観測した失敗と、その原因・修正の根拠：観測した失敗はない。
 - 動作の結果（Lambda のログなど）：
+```
+2026-12-03T15:59:03.006000+00:00 2026/12/03/[$LATEST]8e54446376914ff19147a09e7ab4fc6e Using model: gemini-3.5-flash-lite
+2026-12-03T15:59:06.007000+00:00 2026/12/03/[$LATEST]8e54446376914ff19147a09e7ab4fc6e Gemini response: {"candidates": [{"content": {"parts": [{"text": "フジテレビの長寿子ども番組『ひらけ！ポンキッキ』（現在は『ガチャピン・ムック』などとして活躍）の大人気キャラクター、**ガチャピン**と**ムック**について、わかりやすく紹介しますね！\n\n2人は、見た目も性格も正反対ですが、大の仲良しコンビです。\n\n---\n\n### 1. ガチャピン（緑色の恐竜の子ども）\n\n*   **見た目:** 緑色の体で、大きくて丸い目と、頭にある赤い突起が特徴。\n*   **モデル:** **恐竜の子ども**（年齢は5歳、ずっと5歳です）。\n*   **性格:** チャレンジ精神が旺盛で、好奇心のかたまり。\n*   **すごいところ:** 見た目によらず、**運動神経がバツグン**！\n    *   スキー、スノーボード、スキューバダイビング、スカイダイビング、フィギュアスケート、果ては宇宙飛行まで、何でもできちゃいます。「ガチャピ ンにできないスポーツはない」と言われるほどアクティブです。\n\n---\n\n### 2. ムック（赤色の雪男の子ども）\n\n*   **見た目:** 全身真っ赤で、頭 にプロペラのようなもの（プロペラではなく「毛」のようです）があり、大きな目と黄色い顔が特徴。\n*   **モデル:** 南極の島に住む**雪男（イエティ ）の子ども**（こちらも5歳）。\n*   **性格:** 食いしん坊でおっとりしていますが、ちょっぴり理屈っぽくて、得意げになる可愛い一面もあります。\n*   **得意なこと:** 歌ったり、楽器を演奏したり、お料理をしたりするのが得意。ガチャピンの良き相棒（であり、時にはライバル？）として、番組を盛り 上げます。\n\n---\n\n### まとめると…\n\n*   **ガチャピン** ＝ **スポーツ万能でアクティブな緑色**\n*   **ムック** ＝ **食いしん坊で多才な赤色**\n\n昭和・平成・令和と時代をまたにかけて愛されており、今ではテレビだけでなく、YouTubeやSNS、さまざまな企業のCMなどでも大活躍している日本の超有名キャラクターです！", "thoughtSignature": "EqMBCqABAVjVB3sbc9w2k7JizpJQvdQLC9u0LiZyW+Ro2Do3KIeTLKBWYlav2acHLxqRZRW8XXmhNFBqUUeEilHcyajeB0Gwi+1QYxwSvwFcuijGWtcJVLE1voFd1xj7egigvFihCogZQKBAgIg8FEqV0PWlgV6AIT3UreC6UWTfz875xc5ajtg1Qs4AEbAXrzF9b6hQDRD/5c3kqgEACutZL1YlqA=="}], "role": "model"}, "finishReason": "STOP", "index": 0}], "usageMetadata": {"promptTokenCount": 19, "candidatesTokenCount": 487, "totalTokenCount": 506, "promptTokensDetails": [{"modality": "TEXT", "tokenCount": 19}], "serviceTier": "standard"}, "modelVersion": "gemini-3.5-flash-lite", "responseId": "x5ERa8CsB_q1xdIPmdeU8Qg"}
+2026-12-03T15:59:06.009000+00:00 2026/12/03/[$LATEST]8e54446376914ff19147a09e7ab4fc6e REPORT RequestId: 1f35b016-6613-4f7a-a5ec-d05dbb28e1caDuration: 3017.95 ms     Billed Duration: 3018 ms        Memory Size: 128 MB     Max Memory Used: 93 MB
+```
 - 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+  - planの最後の行：
+  ```
+  Plan: 0 to add, 2 to change, 0 to destroy.
+  Changes to Outputs:
+  ~ model_id                   = "gemini-3.5-flash-lite" -> "us.amazon.nova-lite-v1:0"
+  ```
+  - ログの `Using model`:us.amazon.nova-lite-v1:0
 
 ### 発展2 の記録
 
 <!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
 
 - 2-1 判断の基準（Green を出す前に決めたもの）：
-- 2-1 Green の変更：
+  - エラーが 0 件であること
+  - 回答が質問に沿っており、的はずれや不自然な内容でないこと
+  - コールドスタート（`Init Duration` のある行）を除いた応答時間（`Duration`）が Blue の 2 倍を超えないこと
+  - 出力トークン数（`outputTokens`）が長くなりすぎず（Blue の1.5 倍以内）、`stopReason` が `"end_turn"` であること
+  - 30 回の呼び出しで Green が 3 件未満の場合は、判断を保留して追加で 30 回呼び出す
+- 2-1 Green の変更：us.amazon.nova-lite-v1:0 → us.amazon.nova-micro-v1:0
 - 2-1 各段階の plan の最後の行（エイリアス化・カナリア・切り替え・切り戻し）：
+  - エイリアス化：Plan: 3 to add, 3 to change, 2 to destroy.
+  - カナリア：Plan: 0 to add, 2 to change, 0 to destroy.
+  - 切り替え：Plan: 0 to add, 1 to change, 0 to destroy.
+  - 切り戻し：Plan: 0 to add, 1 to change, 0 to destroy.
 - 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
-- 2-1 切り替えたか、切り戻したか、その理由：
-- 2-1 切り戻しにかかった時間：
+  |項目|nova-lite-v1|nova-micro-v1|
+  |----|------------|-------------|
+  |回数|23|7|
+  |平均出力トークン数|64.2|41.1|
+  |平均応答時間(ms)|727.21|449.17|
+- 2-1 切り替えたか、切り戻したか、その理由：上記の結果から2-1の判断基準に合致したことから、切り替えた。
+- 2-1 切り戻しにかかった時間：0.106秒
 - 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
+  - plan             :
+  ```
+  　　~ function_version = "2" -> "1"
+  　　Plan: 0 to add, 1 to change, 0 to destroy.
+  ```
+  - どちらにそろえたか：実物に合わせた。コードをstable_version = "2"に書き換えた。
 - 2-2 使った AI と、指示（貼り付け）：
+  - 使ったAI：Gemini4 Hydrogen
+  - 指示：
+  ```
+    simplechat の Lambda を、エイリアス live の重み付けで Blue/Green に切り替える作業を手伝ってください。
+    作業するディレクトリは simplechat/terraform です。手順は lectures/07/problem.md の「2-1」と同じです。
+
+    Green の変更：index.py の maxTokens を 16 にする
+    判断の基準：エラーが 0 件、応答時間が Blue の 2 倍を超えない、回答が途中で切れない（ログの stopReason が max_tokens でない）
+
+    次のルールを必ず守ってください。
+    - 次の 3 か所では作業を止めて報告し、私が「承認」と書くまで先に進まない
+      1. Green を出す terraform apply の前（plan の結果を報告する）
+      2. カナリアの確認のあと（バージョンごとの回数・エラー・応答時間を表にし、切り替えか切り戻しかを、理由とともに提案する）
+      3. 切り替え（または切り戻し）の terraform apply の前
+    - terraform apply には、私が承認した plan のファイルだけを渡す。-auto-approve は使わない
+    - terraform destroy、terraform state のコマンド、force-unlock、AWS の設定の変更はしない
+    - 変更してよいファイルは terraform.tfvars と、Green の変更に必要なファイルだけ
+    - アカウント ID・メールアドレス・トークンを報告に書かない
+    - 分からないこと、想定と違うことがあれば、推測で進めずに止めて質問する
+  ```
 - 2-2 ① デプロイの報告と、自分の判断：
+  - デプロイの報告：
+  ```
+    Green デプロイ（カナリア 10%）の plan 結果
+    実行先・前提の確認
+    ロール：AWSReservedSSO_Student_...（事前の terraform plan で差分なし、現在の live エイリアスはバージョン "2" を指していることを確認済み）
+    変更したファイル：
+    index.py：maxTokens を 512 → 16 に変更
+    terraform.tfvars：canary_weight = 0 → 0.1 に変更（stable_version = "2" は維持）
+
+    plan の結果（保存ファイル：day7-green.tfplan）
+    件数： Plan: 0 to add, 2 to change, 0 to destroy.
+    削除・置き換え： なし（0 件）
+    変わるリソース（2 件とも update in-place）：
+    aws_lambda_function.chat：source_code_hash が更新され、新しいバージョン（2 → known after apply）が作成されます。
+    aws_lambda_alias.live：routing_config が追加され、新しいバージョン（Green）へ 10% 振り分ける設定になります（安定版 function_version = "2" は維持）。
+  ```
+  - 自分の判断：コードとplanを確認し、適用を承認と判断。
 - 2-2 ② カナリアの状況の報告と、自分の判断：
+  - カナリアの状況の報告：
+  ```
+    カナリアテスト結果と切り替え／切り戻しの提案
+    simplechat-chat:live へ 30 回呼び出しを行い、全 30 件のログを確認しました。
+
+    1. バージョン別の結果表
+    |項目|Blue（バージョン 2：maxTokens = 512）|Green（バージョン 3：maxTokens = 16）|
+    |呼び出し回数|26 回|4 回|
+    |エラー件数（HTTP / Error:）|0 件|0 件|
+    |コールドスタート回数|2 回（5986.42 ms / 4949.60 ms）|1 回（4905.66 ms）|
+    |平均応答時間 Duration（コールド除外）|480.11 ms（最小 357.18 〜 最大 723.62 ms）|343.33 ms（最小 325.21 〜 最大 367.79 ms）|
+    |平均出力トークン数|38.5 tokens|16.0 tokens|
+    |stopReason の内訳|end_turn：26 件|max_tokens：4 件（全件）|
+    Green（v3）の実際の回答例：
+      "Hello! How can I assist you today? Whether you have questions, need information"
+      "Hello! How can I assist you today? If you have any questions or need"
+    → 4 件すべてが outputTokens = 16 で打ち切られ、文の途中で途切れています。
+    2. 判断の基準との照合と提案
+      エラーが 0 件：○（0 件）
+      応答時間が Blue の 2 倍を超えない：○（343.33 ms < 480.11 ms）
+      回答が途中で切れない（stopReason が max_tokens でない）：×（4 件すべてが max_tokens で途中切れ）
+    提案：基準を満たしていないため、「切り戻し」を提案します。
+  ```
+  - 自分の判断         ：max_tokensで切れていることをログを確認し、切り戻しと判断。
 - 2-2 ③ 切り替えの報告と、自分の判断：
-- 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：
+  - 切り替えの報告：
+  ```
+    切り戻しの適用と適用後の確認
+    terraform apply "day7-rollback.tfplan" を実行し、エイリアス live をバージョン 2（Blue）100% へ切り戻しました。
+
+    1. 適用の結果
+      Apply complete! Resources: 0 added, 1 changed, 0 destroyed.（aws_lambda_alias.live の更新のみ・所要約 1 秒）
+      aws lambda get-alias 確認：FunctionVersion = "2"、RoutingConfig = null
+    2. 適用後の確認（simplechat-chat:live を 30 回呼び出し）
+      バージョン振り分け： バージョン 2 が 30 回 / 30 回（HTTP 200・success = True が全件）
+      ログ確認（全 30 件）：
+      エラー件数：0 件
+      stopReason：end_turn：30 件 / 30 件（途中切れなし）
+  ```
+  - 自分の判断    ：コードのmaxTokensも元に戻して、承認。
+- 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：誤りやルールに反することもなかった。おおむね、自分が2-1で行ったのと同じであった。
 
 ## 片付け
 
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
+- 片付けの状況：済
+- `terraform destroy` の最後の行：Destroy complete! Resources: 37 destroyed.
 - state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+  ```
+  Versions: 46 件を削除しました。
+  DeleteMarkers: 31 件を削除しました。
+  ```
