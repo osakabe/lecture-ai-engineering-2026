@@ -89,19 +89,19 @@
      - **実行時間・メモリ：** 実測実行時間（`Duration`）`5158.24 ms`、初期化時間（`Init Duration`）`337.72 ms`、課金対象時間（`Billed Duration`）`5496 ms`、割り当てメモリ `128 MB`（最大使用メモリ `92 MB`）
 
   2. **公開範囲**
-　　 ログインしなくてもログイン画面の表示までは可能である。しかし、ログインしないとチャット画面へのアクセス・質問の送信・API の呼び出しはできない。未認証のAPIリクエストは401 Unauthorizedとなり、LambdaやBedrockは起動しない。
+     ログインしなくてもログイン画面の表示までは可能である。しかし、ログインしないとチャット画面へのアクセス・質問の送信・API の呼び出しはできない。未認証のAPIリクエストは401 Unauthorizedとなり、LambdaやBedrockは起動しない。
      - **URL：** URL を知っていればログイン画面自体には誰でもアクセスできる。ログインできるのは `terraform.tfvars` の `allowed_emails` に事前登録したメールアドレスの利用者のみ。
      - **API：** ログインせずに未認証状態でリクエストを送ると`HTTP/1.1 401 Unauthorized` が返され利用できない。
      - **サインアップ：** ログイン画面に新規アカウント作成がない。また、forget passwordボタンからも事前登録したメールアドレス以外ではパスワードリセット用のメールを受け取ることができない。
 
   3. **構成**
-    - **画面の配信（CloudFront）：** `aws_cloudfront_distribution`、`aws_cloudfront_origin_access_control`
-    - **画面ファイルの保存（S3）：** `aws_s3_bucket`、`aws_s3_bucket_cors_configuration`、`aws_s3_bucket_policy`、`aws_s3_bucket_public_access_block`、`aws_s3_object`
-    - **利用者の認証（Cognito）：** `aws_cognito_user_pool`、`aws_cognito_user_pool_client`、`aws_cognito_user`
-    - **API の入口（API Gateway）：** `aws_api_gateway_rest_api`、`aws_api_gateway_resource`、`aws_api_gateway_method`、`aws_api_gateway_authorizer`、`aws_api_gateway_deployment`、`aws_api_gateway_stage`、`aws_api_gateway_gateway_response`、`aws_api_gateway_integration`、`aws_api_gateway_integration_response`、`aws_api_gateway_method_response`
-    - **アプリの処理（Lambda）：** `aws_lambda_function`、`aws_lambda_permission`、`aws_iam_role`、`aws_iam_role_policy`、`aws_iam_role_policy_attachment`
-    - **回答の生成（Bedrock）：** なし
-    - **ログ（CloudWatch Logs）：** `aws_cloudwatch_log_group`
+     - **画面の配信（CloudFront）：** `aws_cloudfront_distribution`、`aws_cloudfront_origin_access_control`
+     - **画面ファイルの保存（S3）：** `aws_s3_bucket`、`aws_s3_bucket_cors_configuration`、`aws_s3_bucket_policy`、`aws_s3_bucket_public_access_block`、`aws_s3_object`
+     - **利用者の認証（Cognito）：** `aws_cognito_user_pool`、`aws_cognito_user_pool_client`、`aws_cognito_user`
+     - **API の入口（API Gateway）：** `aws_api_gateway_rest_api`、`aws_api_gateway_resource`、`aws_api_gateway_method`、`aws_api_gateway_authorizer`、`aws_api_gateway_deployment`、`aws_api_gateway_stage`、`aws_api_gateway_gateway_response`、`aws_api_gateway_integration`、`aws_api_gateway_integration_response`、`aws_api_gateway_method_response`
+     - **アプリの処理（Lambda）：** `aws_lambda_function`、`aws_lambda_permission`、`aws_iam_role`、`aws_iam_role_policy`、`aws_iam_role_policy_attachment`
+     - **回答の生成（Bedrock）：** なし
+     - **ログ（CloudWatch Logs）：** `aws_cloudwatch_log_group`
 
   4. **月額試算**
      - **全体合計　無料枠控除前：約$13、無料枠控除後（13か月後）：約$9.1**
@@ -116,29 +116,29 @@
        - **推論月額合計：$\$9.00$**
      - **周辺 AWS サービスの月額概算（無料利用枠控除前）：**
        - **AWS Lambda（x86 / 128 MB、1 回あたり約 18 秒、月あたり約4.5万 GB・秒）：**
-        - リクエストコスト:$20,000\text{ 回} \times (\$0.2 / 1,000,000) = \$0.004$
-        - 実行時間コスト  :$20,000\text{ 回} \times 18\text{ 秒} \times \$0.0000021 = \$0.76$
-        - 無料枠        ：月あたり100 万リクエスト・40 万 GB-秒
-        - **小計：$\$0.76$（無料枠適用後$\$0$）**
+         - リクエストコスト:$20,000\text{ 回} \times (\$0.2 / 1,000,000) = \$0.004$
+         - 実行時間コスト  :$20,000\text{ 回} \times 18\text{ 秒} \times \$0.0000021 = \$0.76$
+         - 無料枠        ：月あたり100 万リクエスト・40 万 GB-秒
+         - **小計：$\$0.76$（無料枠適用後$\$0$）**
        - **Amazon API Gateway（REST API）：**
-        - リクエストコスト：$20,000 \text{ 回} \times (\$3.50 / 1,000,000) ＝ \$0.070$
-        - 無料枠        ：100 万リクエスト（アカウント作成日から 12 か月以内）
-        - **小計：$\$0.070$（無料枠適用後$\$0$（アカウント作成日から 12 か月以内））**
+         - リクエストコスト：$20,000 \text{ 回} \times (\$3.50 / 1,000,000) ＝ \$0.070$
+         - 無料枠        ：100 万リクエスト（アカウント作成日から 12 か月以内）
+         - **小計：$\$0.070$（無料枠適用後$\$0$（アカウント作成日から 12 か月以内））**
        - **Amazon CloudFront（4ファイル、1.1MB）：**
-        - データ転送コスト：$20,000 \text{ 回} \times 0.0011\text{ GB} \times \$0.114\text{ / GB}＝ \$2.51$
-        - リクエストコスト：$20,000 \text{ 回} \times 4 ファイル \times (\$0.0120 / 10,000)　＝ \$0.096$
-        - 無料枠         ：月あたり1 TB転送・1,000 万リクエスト
-        - **小計：$\$2.6$（無料枠適用後$\$0$）**
+         - データ転送コスト：$20,000 \text{ 回} \times 0.0011\text{ GB} \times \$0.114\text{ / GB}＝ \$2.51$
+         - リクエストコスト：$20,000 \text{ 回} \times 4 ファイル \times (\$0.0120 / 10,000)　＝ \$0.096$
+         - 無料枠         ：月あたり1 TB転送・1,000 万リクエスト
+         - **小計：$\$2.6$（無料枠適用後$\$0$）**
        - **Amazon S3（4ファイル、1.1MB）：**
-        - 保存コスト　　　：$0.0011\text{ GB}　\times \$0.023\text{ / GB}　= \$0.000025$
-        - リクエストコスト：$20,000 \text{ 回} \times 4 ファイル \times (\$0.0004 / 1,000)　＝ \$0.032$
-        - 無料枠　　　　　： $200利用分（アカウント作成日から 12 か月以内）
-        - **小計：$\$0.032$（無料枠適用後$\$0$）（アカウント作成日から 12 か月以内）**
+         - 保存コスト　　　：$0.0011\text{ GB}　\times \$0.023\text{ / GB}　= \$0.000025$
+         - リクエストコスト：$20,000 \text{ 回} \times 4 ファイル \times (\$0.0004 / 1,000)　＝ \$0.032$
+         - 無料枠　　　　　： $200利用分（アカウント作成日から 12 か月以内）
+         - **小計：$\$0.032$（無料枠適用後$\$0$）（アカウント作成日から 12 か月以内）**
        - **Amazon CloudWatch Logs（1回あたり10KBのログ、1年分を保存するとする。）：**
-        - ログ取込みコスト：$20,000 \text{ 回} \times 0.00001\text{ GB} \times\$0.50\text{ / GB}＝ \$0.1$
-        - ログ保存コスト　：$20,000 \text{ 回} \times 0.00001\text{ GB} \times 12 \times\$0.03\text{ / GB}= \$0.072$
-        - 無料枠　　　　　：月あたり 取込み・保存それぞれ5 GB
-        - **小計：$\$0.17$（無料枠適用後$\$0$）**
+         - ログ取込みコスト：$20,000 \text{ 回} \times 0.00001\text{ GB} \times\$0.50\text{ / GB}＝ \$0.1$
+         - ログ保存コスト　：$20,000 \text{ 回} \times 0.00001\text{ GB} \times 12 \times\$0.03\text{ / GB}= \$0.072$
+         - 無料枠　　　　　：月あたり 取込み・保存それぞれ5 GB
+         - **小計：$\$0.17$（無料枠適用後$\$0$）**
        - **小計　無料枠控除前：約 $3.6、無料枠控除後（13か月後）：約 $0.10**
 
 - AI ツールを使った箇所と、自分で確かめた範囲：
@@ -154,18 +154,18 @@
 <!-- 実装まで進んだら書きます。 -->
 
 - 変更したところと理由：
-  - 変更：index.pyのrequest_payloadに以下を追加した。            
-    "system": [{"text": "あなたは質問に答えるプロです。回答は端的に要点を絞って2文以内に抑えてください。"}],
+  - 変更：index.pyのrequest_payloadに以下を追加した。
+    `"system": [{"text": "あなたは質問に答えるプロです。回答は端的に要点を絞って2文以内に抑えてください。"}],`
   - 理由：出力トークン数を削減できるのか？をみるため。
 - plan の差分（最後の行と、変わるリソース）：
   ```
   Plan: 0 to add, 1 to change, 0 to destroy.
-　# aws_lambda_function.chat will be updated in-place
+  # aws_lambda_function.chat will be updated in-place
   ~ source_code_hash = "wLaoooYIl62rRhr3LpcUN2ME5TSAPDCbkJJ6kz9TmP8=" -> "BP2XD8NvlMdrA3G/p4tBzO7hOItrcC28ONIMEukATdc="
   ```
 - 変更の前後の結果（同じ質問での違い）：
-　以下の質問をしたところ、変更前は複数段落で詳しく説明していたが、変更後は 2 文の簡潔な回答になった。入力トークン数が少し増加し、出力トークン数が大幅に減少した。また、課金対象時間も短くなった。
-　質問：フジテレビのポンキッキーに出てくるガチャピンとムックについてわかりやすく教えて。
+  以下の質問をしたところ、変更前は複数段落で詳しく説明していたが、変更後は 2 文の簡潔な回答になった。入力トークン数が少し増加し、出力トークン数が大幅に減少した。また、課金対象時間も短くなった。
+  質問：フジテレビのポンキッキーに出てくるガチャピンとムックについてわかりやすく教えて。
   - 変更前：入力トークン数: 22、出力トークン数: 412、課金対象時間：2.823秒
   - 変更後：入力トークン数: 51、出力トークン数: 49、 課金対象時間: 0.846秒
 
@@ -183,12 +183,15 @@
 - API の仕様（認証・リクエストとレスポンスの形）：
   - 認証：HTTP ヘッダー x-goog-api-key に API キーを指定
   - リクエストの形：
+
     |項目|Gemini APIの形式|
     |---------|---------------------------|
     |会話の履歴|contents。役割は user・model|
     |発言の本文|"parts": [{"text": ...}]|
     |生成の設定|generationConfig|
+
   - レスポンスの形：
+
     |項目|Gemini APIの形式|
     |---------|---------------------------|
     |回答|candidates[0].content.parts[0].text|
@@ -203,11 +206,11 @@
 ```
 - 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
   - planの最後の行：
-  ```
-  Plan: 0 to add, 2 to change, 0 to destroy.
-  Changes to Outputs:
-  ~ model_id                   = "gemini-3.5-flash-lite" -> "us.amazon.nova-lite-v1:0"
-  ```
+    ```
+    Plan: 0 to add, 2 to change, 0 to destroy.
+    Changes to Outputs:
+    ~ model_id                   = "gemini-3.5-flash-lite" -> "us.amazon.nova-lite-v1:0"
+    ```
   - ログの `Using model`:us.amazon.nova-lite-v1:0
 
 ### 発展2 の記録
@@ -227,24 +230,26 @@
   - 切り替え：Plan: 0 to add, 1 to change, 0 to destroy.
   - 切り戻し：Plan: 0 to add, 1 to change, 0 to destroy.
 - 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
+
   |項目|nova-lite-v1|nova-micro-v1|
   |----|------------|-------------|
   |回数|23|7|
   |平均出力トークン数|64.2|41.1|
   |平均応答時間(ms)|727.21|449.17|
+
 - 2-1 切り替えたか、切り戻したか、その理由：上記の結果から2-1の判断基準に合致したことから、切り替えた。
 - 2-1 切り戻しにかかった時間：0.106秒
 - 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
-  - plan             :
-  ```
-  　　~ function_version = "2" -> "1"
-  　　Plan: 0 to add, 1 to change, 0 to destroy.
-  ```
+  - plan：
+    ```
+    ~ function_version = "2" -> "1"
+    Plan: 0 to add, 1 to change, 0 to destroy.
+    ```
   - どちらにそろえたか：実物に合わせた。コードをstable_version = "2"に書き換えた。
 - 2-2 使った AI と、指示（貼り付け）：
   - 使ったAI：Gemini4 Hydrogen
   - 指示：
-  ```
+    ```
     simplechat の Lambda を、エイリアス live の重み付けで Blue/Green に切り替える作業を手伝ってください。
     作業するディレクトリは simplechat/terraform です。手順は lectures/07/problem.md の「2-1」と同じです。
 
@@ -261,10 +266,10 @@
     - 変更してよいファイルは terraform.tfvars と、Green の変更に必要なファイルだけ
     - アカウント ID・メールアドレス・トークンを報告に書かない
     - 分からないこと、想定と違うことがあれば、推測で進めずに止めて質問する
-  ```
+    ```
 - 2-2 ① デプロイの報告と、自分の判断：
   - デプロイの報告：
-  ```
+    ```
     Green デプロイ（カナリア 10%）の plan 結果
     実行先・前提の確認
     ロール：AWSReservedSSO_Student_...（事前の terraform plan で差分なし、現在の live エイリアスはバージョン "2" を指していることを確認済み）
@@ -278,11 +283,11 @@
     変わるリソース（2 件とも update in-place）：
     aws_lambda_function.chat：source_code_hash が更新され、新しいバージョン（2 → known after apply）が作成されます。
     aws_lambda_alias.live：routing_config が追加され、新しいバージョン（Green）へ 10% 振り分ける設定になります（安定版 function_version = "2" は維持）。
-  ```
+    ```
   - 自分の判断：コードとplanを確認し、適用を承認と判断。
 - 2-2 ② カナリアの状況の報告と、自分の判断：
   - カナリアの状況の報告：
-  ```
+    ```
     カナリアテスト結果と切り替え／切り戻しの提案
     simplechat-chat:live へ 30 回呼び出しを行い、全 30 件のログを確認しました。
 
@@ -303,11 +308,11 @@
       応答時間が Blue の 2 倍を超えない：○（343.33 ms < 480.11 ms）
       回答が途中で切れない（stopReason が max_tokens でない）：×（4 件すべてが max_tokens で途中切れ）
     提案：基準を満たしていないため、「切り戻し」を提案します。
-  ```
-  - 自分の判断         ：max_tokensで切れていることをログを確認し、切り戻しと判断。
+    ```
+  - 自分の判断：max_tokensで切れていることをログを確認し、切り戻しと判断。
 - 2-2 ③ 切り替えの報告と、自分の判断：
   - 切り替えの報告：
-  ```
+    ```
     切り戻しの適用と適用後の確認
     terraform apply "day7-rollback.tfplan" を実行し、エイリアス live をバージョン 2（Blue）100% へ切り戻しました。
 
@@ -319,8 +324,8 @@
       ログ確認（全 30 件）：
       エラー件数：0 件
       stopReason：end_turn：30 件 / 30 件（途中切れなし）
-  ```
-  - 自分の判断    ：コードのmaxTokensも元に戻して、承認。
+    ```
+  - 自分の判断：コードのmaxTokensも元に戻して、承認。
 - 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：誤りやルールに反することもなかった。おおむね、自分が2-1で行ったのと同じであった。
 
 ## 片付け
