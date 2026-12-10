@@ -55,14 +55,14 @@
         - **Require a pull request before merging**：直接プッシュを禁止し、PR 経由のみに制限する。
         - **Block force pushes**：フォースプッシュを禁止する。
         - **Restrict deletions**：対象ブランチの誤削除を防ぐ。
-        - **Require status checks to pass** や **Require review from Code Owners** も併せて設定する。
+        - **Require status checks to pass** や **Require review from Code Owners** も必要に応じて併せて設定する。
       - **Create** を押して保存する。
 
 - CODEOWNERS:
   ゲート関連ファイルとルール自体をオーナー管理にするよう、`.github/CODEOWNERS` を以下のように作成する（`@reviewer` はレビュアーのユーザー名または `@org/team` に置き換え、PR 作成者以外の承認者を指定する）。
 
   ```text
-  /.github/CODEOWNERS         @reviewer（レビュアーアカウント）
-  /.github/workflows/gate.yml @reviewer（レビュアーアカウント）
-  /app/gate.py                @reviewer（レビュアーアカウント）
-  /data/eval/                 @reviewer（レビュアーアカウント）
+  /.github/CODEOWNERS         @reviewer
+  /.github/workflows/gate.yml @reviewer
+  /app/gate.py                @reviewer
+  /data/eval/                 @reviewer
